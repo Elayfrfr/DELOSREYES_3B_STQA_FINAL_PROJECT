@@ -1,4 +1,4 @@
-# Module A: Login and Authentication (TC-LOGIN-001 to 011)
+# Module A: Login and Authentication (TC-LOGIN-001 to 012)
 import pytest
 from config import config
 from pages.login_page import LoginPage
@@ -24,12 +24,13 @@ login_error_cases = [
     pytest.param("standard_user", "", "Password is required", id="TC-LOGIN-005"),
     pytest.param("locked_out_user", "secret_sauce", "locked out", id="TC-LOGIN-006"),
     pytest.param("", "", "Username is required", id="TC-LOGIN-007"),
+    pytest.param("STANDARD_USER", "secret_sauce", "do not match any user", id="TC-LOGIN-012"),
 ]
 
 
 @pytest.mark.parametrize("username, password, expected_error", login_error_cases)
 def test_login_rejected(driver, username, password, expected_error):
-    """TC-LOGIN-002 to 007: invalid logins are rejected with the correct error message."""
+    """TC-LOGIN-002 to 007 and 012: invalid logins are rejected with the correct error message."""
     login_page = LoginPage(driver)
     login_page.open()
     login_page.login(username, password)

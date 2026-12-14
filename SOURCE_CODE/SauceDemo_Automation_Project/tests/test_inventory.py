@@ -1,7 +1,8 @@
-# Module B: Product Inventory (TC-PROD-001 to 013)
+# Module B: Product Inventory (TC-PROD-001 to 015)
 import pytest
 from config import config
-from pages.inventory_page import InventoryPage
+from pages.login_page import LoginPage
+from pages.inventory_page import InventoryPage, ProductDetailPage
 
 
 def test_inventory_page_loads(inventory_page, driver):
@@ -99,3 +100,22 @@ def test_cart_badge_after_refresh(inventory_page):
     inventory_page.refresh()
     inventory_page.get_title()          # wait for the page to reload
     assert inventory_page.get_cart_count() == 1
+
+
+def test_product_details_page(inventory_page, driver):
+    """TC-PROD-014: the product details page shows the same name and price as the list."""
+    inventory_page.open_product(config.BACKPACK)
+    details_page = ProductDetailPage(driver)
+    assert details_page.url_contains("inventory-item.html")
+    assert details_page.get_name() == config.BACKPACK
+    assert details_page.get_price() == config.PRODUCT_PRICES[config.BACKPACK]
+
+
+def test_problem_user_product_images(inventory_page, driver):
+    """TC-PROD-015 (special account): problem_user shows one image for every product."""
+    standard_images = inventory_page.get_product_images()
+    inventory_page.logout()
+    LoginPage(driver).login("problem_user", config.PASSWORD)
+    problem_images = InventoryPage(driver).get_product_images()
+    assert len(set(standard_images)) == 6
+    assert len(set(problem_images)) == 1

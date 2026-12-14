@@ -1,4 +1,4 @@
-# Module D: Checkout Information (TC-CHK-001 to 007)
+# Module D: Checkout Information (TC-CHK-001 to 009)
 # Module E: Checkout Overview (TC-OVR-001 to 006)
 import pytest
 from config import config
@@ -38,6 +38,19 @@ def test_numeric_postal_code(checkout_page):
 def test_minimum_length_input(checkout_page):
     """TC-CHK-007 (boundary value): one-character values are accepted."""
     checkout_page.submit_information("A", "B", "1")
+    assert checkout_page.url_contains("checkout-step-two.html")
+
+
+def test_maximum_length_input(checkout_page):
+    """TC-CHK-008 (boundary value): 100-character names and a 20-digit postal code are accepted."""
+    long_name = "A" * 100
+    checkout_page.submit_information(long_name, long_name, "1" * 20)
+    assert checkout_page.url_contains("checkout-step-two.html")
+
+
+def test_special_characters_input(checkout_page):
+    """TC-CHK-009 (unusual input): special characters in the form are accepted."""
+    checkout_page.submit_information("Jo@n", "Dela-Cruz!", "#1100")
     assert checkout_page.url_contains("checkout-step-two.html")
 
 

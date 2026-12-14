@@ -1,4 +1,4 @@
-# Module C: Shopping Cart (TC-CART-001 to 008)
+# Module C: Shopping Cart (TC-CART-001 to 009)
 from config import config
 from pages.cart_page import CartPage
 
@@ -69,3 +69,17 @@ def test_product_quantity_in_cart(inventory_page, driver):
     inventory_page.add_to_cart(config.BACKPACK)
     inventory_page.open_cart()
     assert CartPage(driver).get_item_quantities() == ["1"]
+
+
+def test_cart_kept_after_continue_shopping(inventory_page, driver):
+    """TC-CART-009: the cart keeps its product after Continue Shopping."""
+    inventory_page.add_to_cart(config.BACKPACK)
+    inventory_page.open_cart()
+    cart_page = CartPage(driver)
+    cart_page.continue_shopping()
+    assert cart_page.url_contains("inventory.html")
+    inventory_page.get_title()
+    assert inventory_page.get_cart_count() == 1
+    inventory_page.open_cart()
+    assert cart_page.url_contains("cart.html")
+    assert cart_page.get_item_names() == [config.BACKPACK]
